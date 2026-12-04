@@ -1,0 +1,37 @@
+---
+# Termalin Connector, the outbound-only agent of Termalin, an SSH client.
+# https://termal.in/connector-docker/
+services:
+  termalin-connector:
+    image: termalin/termalin-connector:latest
+    container_name: termalin-connector
+    # No ports: the Connector listens on nothing, it only dials out.
+    # Inside the container 127.0.0.1 is the container itself. This name is the
+    # machine the container runs on, for its SSH server and its apps.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - TERMALIN_TOKEN=${TERMALIN_TOKEN}
+      - TERMALIN_TARGET=${TERMALIN_TARGET}
+      - TERMALIN_USER=${TERMALIN_USER}
+      - TERMALIN_NAME=${TERMALIN_NAME}
+    volumes:
+      - /portainer/Files/AppData/Config/termalin-connector:/data # The Connector's enrolment
+    depends_on:
+      termalin-connector-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  # The Connector runs as uid 10001, but Docker creates the data folder as
+  # root. This one-shot container hands the folder over and exits.
+  termalin-connector-init:
+    image: busybox:latest
+    container_name: termalin-connector-init
+    network_mode: none
+    command: ["chown", "-R", "10001:10001", "/data"]
+    volumes:
+      - /portainer/Files/AppData/Config/termalin-connector:/data
+    restart: "no"
