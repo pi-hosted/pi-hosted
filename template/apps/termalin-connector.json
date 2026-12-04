@@ -1,0 +1,47 @@
+{
+	"categories": [
+		"Management",
+		"Tools"
+	],
+	"description": "Termalin Connector is the outbound-only agent of Termalin, an SSH client for Windows, macOS, Linux, iOS and Android. It dials out to Termalin and reaches this machine and the servers, internal sites and desktops on its network, with no inbound port open. It needs a Termalin account on Pro or the 14-day trial.",
+	"env": [
+		{
+			"description": "Enrolment token from the Termalin cabinet. Used only on the first start.",
+			"label": "TERMALIN_TOKEN",
+			"name": "TERMALIN_TOKEN"
+		},
+		{
+			"default": "host.docker.internal:22",
+			"description": "The host:port of the SSH server that terminals, commands and files go to. host.docker.internal:22 is this machine.",
+			"label": "TERMALIN_TARGET",
+			"name": "TERMALIN_TARGET"
+		},
+		{
+			"default": "",
+			"description": "Optional. Login user on that SSH server. Empty means the account's default.",
+			"label": "TERMALIN_USER",
+			"name": "TERMALIN_USER"
+		},
+		{
+			"default": "raspberrypi",
+			"description": "Name shown in the Termalin cabinet.",
+			"label": "TERMALIN_NAME",
+			"name": "TERMALIN_NAME"
+		}
+	],
+	"logo": "https://raw.githubusercontent.com/pi-hosted/pi-hosted/master/images/termalin-connector.png",
+	"name": "termalin-connector",
+	"note": "The Connector needs a Termalin account on Pro or the 14-day trial. Get an enrolment token in the Termalin cabinet at <a href='https://termal.in/account' target='_blank'>https://termal.in/account</a> (Servers > Add a server > type Connector > Get install command). The token is the last part of the install link shown there, after https://termal.in/i/. Put the token into TERMALIN_TOKEN. With no token the container says so and exits.<br><br>On the first start the Connector enrols and prints a sign-in line in its log. Put that line into <code>~/.ssh/authorized_keys</code> of the login user on this machine (one line, file mode 600), and turn SSH on if it is off. Without it, terminals and commands are refused. Internal sites and desktops don't need it.<br><br>No ports: the Connector listens on nothing, it only dials out. Inside the container 127.0.0.1 is the container itself. This machine is host.docker.internal, or its LAN address. The Connector runs as uid 10001 with all capabilities dropped. A one-shot busybox container with no network hands the data folder to that uid first, because Docker creates it as root.<br><br>The token, TERMALIN_TARGET, TERMALIN_USER and TERMALIN_NAME are used only on the first start. To enrol again, delete /portainer/Files/AppData/Config/termalin-connector and start with a new token.",
+	"officialDoc": "https://termal.in/connector-docker/",
+	"platform": "linux",
+	"repository": {
+		"stackfile_amd64": "stack/termalin-connector.yml",
+		"stackfile_arm32": "stack/termalin-connector.yml",
+		"stackfile_arm64": "stack/termalin-connector.yml",
+		"url": "https://github.com/pi-hosted/pi-hosted/"
+	},
+	"restart_policy": "unless-stopped",
+	"title": "Termalin Connector",
+	"type": 3,
+	"webpage": "https://termal.in"
+}
